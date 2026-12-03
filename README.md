@@ -47,10 +47,12 @@ ODP-Net was trained and evaluated on two DCE-MRI cohorts:
 
 | Dataset | Training slices | Validation slices | Test slices | Availability |
 | --- | ---: | ---: | ---: | --- |
-| BreastDM | 20,432 | 1,989 | 7,089 | Public; see the [dataset publication](https://doi.org/10.1016/j.compbiomed.2023.107255) |
+| BreastDM | 20,432 | 1,989 | 6,851 | Public; see the [dataset publication](https://doi.org/10.1016/j.compbiomed.2023.107255) |
 | BCMedSet | 5,856 | 672 | 831 | Private multi-institutional cohort |
 
-All evaluated networks were trained for 50 epochs under a common configuration: Python 3.9, PyTorch 2.0.0, CUDA 11.8, and an initial learning rate of `1e-4`. The reported inference benchmark used a `256 x 256` three-channel input on an NVIDIA GeForce RTX 3080 GPU.
+The released BreastDM test directory contained 7,089 slices. It included 238 slices from three cases also present in the training directory. After excluding those cases, both the within-dataset and cross-dataset tests used 6,851 slices from 47 patients.
+
+All evaluated networks were trained for 50 epochs under a common configuration: Python 3.9, PyTorch 2.0.0, CUDA 11.8, and an initial learning rate of `1e-4`. The inference benchmark used three-channel `224 × 224` inputs, batch size 1, and FP32 on an NVIDIA GeForce RTX 3080 with PyTorch 2.5.1+cu121 and CUDA 12.1.
 
 Because the architecture is two-dimensional, predicted slices were reconstructed into three-dimensional patient volumes before evaluation. Results are reported as patient-level median (Q1-Q3). Statistical comparisons used one-sided Wilcoxon signed-rank tests with Benjamini-Hochberg false-discovery-rate correction; `*` denotes `p < 0.05` for the comparison with ODP-Net.
 
@@ -60,20 +62,20 @@ Because the architecture is two-dimensional, predicted slices were reconstructed
 
 | Model | 3D Dice (%) | 3D IoU (%) | 3D 95HD (voxels) | 3D Kappa (%) | 3D MCC (%) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| U-Net | 76.32 (63.32-86.71)* | 61.71 (46.33-76.53)* | 6.05 (2.24-85.09) | 76.29 (63.25-86.68)* | 76.57 (66.39-86.96)* |
-| SegNet | 78.86 (68.83-85.31) | 65.10 (52.47-74.38) | 9.55 (3.50-78.98) | 78.82 (68.78-85.26) | 79.75 (70.13-85.30) |
-| ENet | 70.50 (56.25-83.34)* | 54.44 (39.13-71.44)* | 5.16 (2.24-36.66) | 70.44 (56.18-83.32)* | 71.30 (59.40-83.60)* |
-| R2U-Net | 79.37 (72.79-87.08)* | 65.80 (57.22-77.11) | 5.11 (2.24-80.82) | 79.33 (72.64-87.04) | 79.48 (73.78-87.39) |
-| UNeXt | 68.38 (55.96-75.13)* | 51.95 (38.85-60.16)* | 7.00 (2.83-62.07) | 68.34 (55.93-75.10)* | 69.02 (58.09-76.26)* |
-| MEWUNet | 78.63 (63.37-87.64) | 64.78 (46.38-78.00)* | 4.85 (1.80-81.38) | 78.58 (63.30-87.62)* | 78.82 (65.15-87.69)* |
-| PAttUNet | 80.82 (54.09-87.82)* | 67.82 (37.08-78.28)* | **4.29 (2.00-82.51)** | 80.77 (53.91-87.78)* | 80.96 (56.13-87.85)* |
-| DAttUNet | 78.18 (54.47-87.28)* | 64.20 (37.45-77.44)* | 4.85 (2.24-82.13) | 78.13 (54.42-87.27)* | 78.43 (58.29-87.53)* |
-| PolypPVT | 74.96 (60.56-82.49)* | 59.95 (43.43-70.20)* | 8.54 (2.00-88.26) | 74.90 (60.49-82.47)* | 75.28 (60.95-82.54)* |
-| MDViT | 66.56 (44.20-76.67)* | 49.88 (28.37-62.16)* | 71.38 (5.50-93.20) | 66.51 (44.18-76.58)* | 68.71 (47.22-77.71)* |
-| VM-UNet | 64.01 (28.73-72.51)* | 47.10 (16.85-56.88)* | 44.60 (6.10-90.68) | 63.96 (28.68-72.48)* | 65.74 (36.42-72.88)* |
-| VMamba | 54.51 (26.84-69.04)* | 37.51 (15.50-52.71)* | 39.25 (5.02-87.79) | 54.45 (26.79-68.99)* | 59.41 (34.84-69.69)* |
-| CCViM | 69.84 (45.66-80.89) | 53.66 (29.65-67.91)* | 72.18 (4.33-96.42) | 69.77 (45.48-80.86) | 71.29 (48.99-80.95) |
-| **ODP-Net** | **81.14 (70.00-88.18)** | **68.27 (53.85-78.86)** | 4.62 (2.24-86.54) | **81.08 (69.99-88.14)** | **81.65 (70.85-88.23)** |
+| U-Net | 76.11 (63.05-86.69)\* | 61.58 (46.41-76.59)\* | 6.40 (2.21-84.00) | 76.07 (62.94-86.67)\* | 76.32 (65.36-86.87)\* |
+| SegNet | 78.44 (69.05-85.05) | 64.63 (52.89-74.11) | 11.93 (3.56-79.76) | 78.39 (68.93-85.02) | 79.65 (70.68-85.06) |
+| ENet | 68.92 (56.22-81.82)\* | 53.21 (39.22-69.33)\* | 5.68 (2.72-55.75) | 68.91 (56.15-81.78)\* | 69.73 (58.03-81.97)\* |
+| R2U-Net | 78.88 (72.50-86.36) | 65.23 (57.11-76.12) | 5.76 (2.17-81.31) | 78.84 (72.40-86.33) | 78.99 (73.70-86.56) |
+| UNeXt | 67.90 (54.76-74.90)\* | 51.73 (38.00-60.01)\* | 6.84 (2.82-70.52) | 67.85 (54.73-74.85)\* | 68.69 (57.12-75.39)\* |
+| MEWUNet | 78.03 (62.14-85.52)\* | 64.11 (45.36-74.78)\* | 5.25 (2.40-83.57) | 77.99 (62.03-85.50)\* | 78.45 (65.03-85.74)\* |
+| PAttUNet | 77.98 (50.63-86.77)\* | 64.04 (34.30-76.74)\* | **4.37 (2.09-86.57)** | 77.96 (50.48-86.75)\* | 78.07 (53.15-86.94)\* |
+| DAttUNet | 76.84 (53.10-87.18)\* | 62.60 (36.38-77.34)\* | 5.90 (2.27-82.60) | 76.81 (53.07-87.17)\* | 77.08 (56.29-87.46)\* |
+| PolypPVT | 74.64 (59.67-81.31)\* | 59.64 (42.73-68.60)\* | 10.35 (2.30-90.98) | 74.62 (59.61-81.26)\* | 74.88 (60.48-81.66)\* |
+| MDViT | 65.16 (43.65-75.14)\* | 48.69 (28.18-60.36)\* | 76.82 (6.34-94.20)\* | 64.96 (43.61-75.09)\* | 67.19 (44.64-75.11)\* |
+| VM-UNet | 61.89 (21.62-71.32)\* | 45.08 (12.24-55.58)\* | 72.23 (5.79-94.37)\* | 61.81 (21.57-71.28)\* | 63.75 (28.68-72.43)\* |
+| VMamba | 51.72 (25.45-67.00)\* | 35.12 (14.63-50.61)\* | 54.95 (6.31-87.68)\* | 51.67 (25.41-66.95)\* | 56.58 (32.35-68.05)\* |
+| CCViM | 68.42 (42.97-78.91)\* | 52.42 (27.54-65.31)\* | 81.45 (4.86-99.58)\* | 68.22 (42.81-78.88)\* | 69.66 (47.05-79.80)\* |
+| **ODP-Net** | **80.92 (67.20-87.80)** | **68.17 (50.82-78.34)** | 4.38 (1.80-90.26) | **80.82 (67.16-87.78)** | **81.58 (68.33-87.85)** |
 
 ### BCMedSet
 
@@ -98,12 +100,12 @@ Across the two within-dataset evaluations, ODP-Net achieved the highest overlap 
 
 ## Ablation Studies
 
-On BreastDM, removing the operator-driven modules reduced the median Dice from 81.14% for the complete model to 74.50% for the architecture without GMD, FDP, or DOP. Individual module ablations support complementary contributions from local feature regularization (GMD), global morphological representation (FDP), and boundary-aware geometric priors (DOP).
+On BreastDM, removing the operator-driven modules reduced the median Dice from 80.92% for the complete model to 74.40% for the architecture without GMD, FDP, or DOP. Individual module ablations support complementary contributions from local feature regularization (GMD), global morphological representation (FDP), and boundary-aware geometric priors (DOP).
 
 | Configuration | Dice (%) | IoU (%) | 95HD (voxels) | Kappa (%) | MCC (%) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| No GMD, FDP, or DOP | 74.50 (55.09-86.17) | 59.36 (38.02-75.69) | 73.56 (8.55-95.60) | 74.43 (55.04-86.15) | 74.94 (57.38-86.38) |
-| GMD + FDP + DOP (ODP-Net) | **81.14 (70.00-88.18)** | **68.27 (53.85-78.86)** | **4.62 (2.24-86.54)** | **81.08 (69.99-88.14)** | **81.65 (70.85-88.23)** |
+| No GMD, FDP, or DOP | 74.40 (55.02-86.10) | 59.24 (38.02-75.69) | 73.56 (8.55-95.60) | 74.33 (55.00-86.08) | 74.94 (57.38-86.38) |
+| GMD + FDP + DOP (ODP-Net) | **80.92 (67.20-87.80)** | **68.17 (50.82-78.34)** | **4.38 (1.80-90.26)** | **80.82 (67.16-87.78)** | **81.58 (68.33-87.85)** |
 
 ## Reproducibility Notes
 
