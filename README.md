@@ -119,8 +119,4 @@ This project is released under the [MIT License](LICENSE).
 
 ## Acknowledgments
 
-We thank the contributors to the [BreastDM](https://doi.org/10.1016/j.compbiomed.2023.107255) dataset. We also acknowledge Sir Run Run Shaw Hospital and The Second Affiliated Hospital, Zhejiang University School of Medicine for support in collecting BCMedSet.
-
-## Contact
-
-For questions, contact [gaopeng.huang@hdu.edu.cn](mailto:gaopeng.huang@hdu.edu.cn) or [guohui71@sxmu.edu.cn](mailto:guohui71@sxmu.edu.cn).
+We thank the contributors to the [BreastDM](https://doi.org/10.1016/j.compbiomed.2023.107255) dataset. We also acknowledge the collaborating clinical centers for support in collecting BCMedSet.
